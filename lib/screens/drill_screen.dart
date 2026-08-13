@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../engine/drill_engine.dart';
 import '../models/question.dart';
+import '../services/ads/ads_service.dart';
 import '../services/sound_service.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
@@ -28,6 +29,7 @@ class DrillScreen extends StatefulWidget {
 
 class _DrillScreenState extends State<DrillScreen> {
   late final AppState _appState;
+  late final AdsService _ads;
   late final DrillEngine _engine;
   int? _selected;
   DrillResolution? _resolution;
@@ -38,6 +40,7 @@ class _DrillScreenState extends State<DrillScreen> {
     // Held for the life of the drill so the engine and the finish handler keep
     // talking to the same store without touching context mid-run.
     _appState = context.read<AppState>();
+    _ads = context.read<AdsService>();
     _engine = DrillEngine.shuffled(
       pool: widget.questions,
       negMarking: _appState.negMarking,
@@ -79,6 +82,9 @@ class _DrillScreenState extends State<DrillScreen> {
   void _finish() {
     final entry = _engine.buildEntry(title: widget.title);
     _appState.recordSession(entry);
+
+    // Every third drill or blitz round earns an interstitial.
+    _ads.onRoundCompleted(_appState.completedRounds);
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(

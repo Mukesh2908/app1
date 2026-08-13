@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'app.dart';
+import 'services/ads/ads_platform.dart';
+import 'services/ads/ads_service.dart';
 import 'services/sound_service.dart';
 import 'state/app_state.dart';
 
@@ -18,5 +20,9 @@ Future<void> main() async {
     isEnabled: () => appState.soundEnabled,
   );
 
-  runApp(AptitudeLabApp(appState: appState, sounds: sounds));
+  // Ads resolve to a no-op on platforms without the SDK, so nothing below
+  // needs a platform check.
+  final AdsService ads = await createAdsService();
+
+  runApp(AptitudeLabApp(appState: appState, sounds: sounds, ads: ads));
 }

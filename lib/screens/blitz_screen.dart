@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../engine/drill_engine.dart';
 import '../models/passbook_entry.dart';
 import '../models/question.dart';
+import '../services/ads/ads_service.dart';
 import '../services/sound_service.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
@@ -26,6 +27,7 @@ class BlitzScreen extends StatefulWidget {
 
 class _BlitzScreenState extends State<BlitzScreen> {
   late final AppState _appState;
+  late final AdsService _ads;
   late final DrillEngine _engine;
   Timer? _ticker;
   int _secondsLeft = BlitzScreen.roundLength.inSeconds;
@@ -37,6 +39,7 @@ class _BlitzScreenState extends State<BlitzScreen> {
   void initState() {
     super.initState();
     _appState = context.read<AppState>();
+    _ads = context.read<AdsService>();
     _engine = DrillEngine.shuffled(
       pool: widget.questions,
       // A blitz rewards speed, so wrong answers never cost marks here.
@@ -90,6 +93,9 @@ class _BlitzScreenState extends State<BlitzScreen> {
     );
     _appState.recordSession(entry);
     final isRecord = _appState.submitBlitzScore(entry.correct);
+
+    // Every third drill or blitz round earns an interstitial.
+    _ads.onRoundCompleted(_appState.completedRounds);
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(

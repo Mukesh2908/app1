@@ -21,6 +21,7 @@ class AppStorage {
   static const String _keyBlitzHighScore = 'blitz_high_score';
   static const String _keyNegMarking = 'neg_marking';
   static const String _keySoundEnabled = 'sound_enabled';
+  static const String _keyCompletedRounds = 'completed_rounds';
 
   final SharedPreferences _prefs;
 
@@ -79,6 +80,13 @@ class AppStorage {
 
   int readBlitzHighScore() => _prefs.getInt(_keyBlitzHighScore) ?? 0;
 
+  /// Lifetime count of drill and blitz rounds, used to pace interstitials.
+  int readCompletedRounds() => _prefs.getInt(_keyCompletedRounds) ?? 0;
+
+  void writeCompletedRounds(int rounds) {
+    unawaited(_prefs.setInt(_keyCompletedRounds, rounds));
+  }
+
   void writeBlitzHighScore(int score) {
     unawaited(_prefs.setInt(_keyBlitzHighScore, score));
   }
@@ -101,6 +109,7 @@ class AppStorage {
     unawaited(_prefs.remove(_keyPassbook));
     unawaited(_prefs.remove(_keyWeakAreas));
     unawaited(_prefs.remove(_keyBlitzHighScore));
+    unawaited(_prefs.remove(_keyCompletedRounds));
   }
 
   /// Decodes one stored row, returning null when it is unreadable.

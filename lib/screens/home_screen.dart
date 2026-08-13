@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/content.dart';
+import '../services/ads/ads_service.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
@@ -44,6 +45,8 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
+      // Collapses to nothing when ads are unavailable or switched off.
+      bottomNavigationBar: context.read<AdsService>().bannerSlot(),
       body: ListView(
         padding: AppTheme.pagePadding,
         children: [

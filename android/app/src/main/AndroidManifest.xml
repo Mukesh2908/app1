@@ -3,6 +3,14 @@
         android:label="Aptitude Lab"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">
+
+        <!-- Google's public test app id. Replace with the real AdMob app id
+             before release; see lib/services/ads/ads_mobile.dart for the
+             matching ad unit ids. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713"/>
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

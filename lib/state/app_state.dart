@@ -18,6 +18,7 @@ class AppState extends ChangeNotifier {
   final List<PassbookEntry> _passbookEntries = [];
   final Map<String, WeakAreaStat> _weakAreaStats = {};
   int _blitzHighScore = 0;
+  int _completedRounds = 0;
   bool _negMarking = false;
   bool _soundEnabled = true;
 
@@ -36,6 +37,7 @@ class AppState extends ChangeNotifier {
       ..clear()
       ..addAll(storage.readWeakAreas());
     _blitzHighScore = storage.readBlitzHighScore();
+    _completedRounds = storage.readCompletedRounds();
     _negMarking = storage.readNegMarking();
     _soundEnabled = storage.readSoundEnabled();
 
@@ -49,6 +51,10 @@ class AppState extends ChangeNotifier {
   Map<String, WeakAreaStat> get weakAreaStats => Map.unmodifiable(_weakAreaStats);
 
   int get blitzHighScore => _blitzHighScore;
+
+  /// Lifetime count of completed drill and blitz rounds. Game Lab runs do not
+  /// count, so the interstitial cadence follows the exam-style modes only.
+  int get completedRounds => _completedRounds;
 
   /// When true, wrong answers cost a quarter mark, as in the real exam.
   bool get negMarking => _negMarking;
@@ -81,6 +87,10 @@ class AppState extends ChangeNotifier {
   /// Files a finished session in the passbook.
   void recordSession(PassbookEntry entry) {
     _passbookEntries.insert(0, entry);
+    if (entry.mode != SessionMode.gameLab) {
+      _completedRounds++;
+      _storage?.writeCompletedRounds(_completedRounds);
+    }
     if (_passbookEntries.length > passbookLimit) {
       _passbookEntries.removeRange(passbookLimit, _passbookEntries.length);
     }
@@ -101,6 +111,7 @@ class AppState extends ChangeNotifier {
     _passbookEntries.clear();
     _weakAreaStats.clear();
     _blitzHighScore = 0;
+    _completedRounds = 0;
     _storage?.clearProgress();
     notifyListeners();
   }

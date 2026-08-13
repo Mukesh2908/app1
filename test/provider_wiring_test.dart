@@ -2,6 +2,7 @@ import 'package:aptitude_lab/models/passbook_entry.dart';
 import 'package:aptitude_lab/screens/home_screen.dart';
 import 'package:aptitude_lab/screens/progress_screen.dart';
 import 'package:aptitude_lab/screens/settings_screen.dart';
+import 'package:aptitude_lab/services/ads/ads_service.dart';
 import 'package:aptitude_lab/state/app_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,8 +22,11 @@ PassbookEntry _entry() => PassbookEntry(
     );
 
 Widget _wrap(AppState state, Widget child) {
-  return ChangeNotifierProvider<AppState>.value(
-    value: state,
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AppState>.value(value: state),
+      Provider<AdsService>.value(value: NoOpAdsService()),
+    ],
     child: MaterialApp(home: child),
   );
 }
