@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../data/content.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import 'paywall_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -96,6 +98,39 @@ class SettingsScreen extends StatelessWidget {
                 'Play a short cue for every right and wrong answer',
               ),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+            ),
+          ),
+          const SizedBox(height: 24),
+          const SectionHeader(title: 'Access'),
+          Material(
+            color: AppTheme.panel(context),
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radius),
+              side: BorderSide(
+                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+              ),
+            ),
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              leading: Icon(
+                state.fullAccessUnlocked
+                    ? Icons.verified
+                    : Icons.workspace_premium,
+                color: state.fullAccessUnlocked
+                    ? AppTheme.positive
+                    : AppTheme.caution,
+              ),
+              title: Text(
+                state.fullAccessUnlocked ? 'Full access' : 'Free plan',
+              ),
+              subtitle: Text(
+                state.fullAccessUnlocked
+                    ? 'Every section, the Game Lab and no ads'
+                    : 'First ${Content.freeSectionCount} sections, ads on',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => PaywallScreen.show(context),
             ),
           ),
           const SizedBox(height: 24),

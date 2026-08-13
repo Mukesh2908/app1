@@ -22,6 +22,7 @@ class AppStorage {
   static const String _keyNegMarking = 'neg_marking';
   static const String _keySoundEnabled = 'sound_enabled';
   static const String _keyCompletedRounds = 'completed_rounds';
+  static const String _keyFullAccess = 'full_access_unlocked';
 
   final SharedPreferences _prefs;
 
@@ -104,7 +105,15 @@ class AppStorage {
     unawaited(_prefs.setBool(_keySoundEnabled, enabled));
   }
 
-  /// Drops progress but leaves preferences such as negative marking alone.
+  /// Cached entitlement. The store remains the source of truth; this only
+  /// avoids a round trip on every launch.
+  bool readFullAccess() => _prefs.getBool(_keyFullAccess) ?? false;
+
+  void writeFullAccess(bool unlocked) {
+    unawaited(_prefs.setBool(_keyFullAccess, unlocked));
+  }
+
+  /// Drops progress but leaves preferences and the entitlement alone.
   void clearProgress() {
     unawaited(_prefs.remove(_keyPassbook));
     unawaited(_prefs.remove(_keyWeakAreas));

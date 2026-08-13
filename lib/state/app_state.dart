@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../data/content.dart';
 import '../models/passbook_entry.dart';
 import '../models/weak_area_stat.dart';
 import 'app_storage.dart';
@@ -21,6 +22,7 @@ class AppState extends ChangeNotifier {
   int _completedRounds = 0;
   bool _negMarking = false;
   bool _soundEnabled = true;
+  bool _fullAccessUnlocked = false;
 
   /// Null until [load] runs, which makes persistence a no-op in unit tests.
   AppStorage? _storage;
@@ -40,6 +42,7 @@ class AppState extends ChangeNotifier {
     _completedRounds = storage.readCompletedRounds();
     _negMarking = storage.readNegMarking();
     _soundEnabled = storage.readSoundEnabled();
+    _fullAccessUnlocked = storage.readFullAccess();
 
     notifyListeners();
   }
@@ -75,6 +78,23 @@ class AppState extends ChangeNotifier {
     _storage?.writeSoundEnabled(value);
     notifyListeners();
   }
+
+  /// True once the full-access product has been bought or restored.
+  bool get fullAccessUnlocked => _fullAccessUnlocked;
+
+  set fullAccessUnlocked(bool value) {
+    if (_fullAccessUnlocked == value) return;
+    _fullAccessUnlocked = value;
+    _storage?.writeFullAccess(value);
+    notifyListeners();
+  }
+
+  /// The first few sections are always open; the rest need full access.
+  bool isSectionUnlocked(int index) =>
+      _fullAccessUnlocked || index < Content.freeSectionCount;
+
+  /// Game Lab is a full-access feature.
+  bool get gameLabUnlocked => _fullAccessUnlocked;
 
   /// Folds a single answered question into the topic statistics.
   void recordAttempt({required String topic, required bool wasCorrect}) {

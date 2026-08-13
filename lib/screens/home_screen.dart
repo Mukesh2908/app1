@@ -9,6 +9,7 @@ import '../widgets/common.dart';
 import 'blitz_screen.dart';
 import 'drill_screen.dart';
 import 'game_lab_screen.dart';
+import 'paywall_screen.dart';
 import 'progress_screen.dart';
 import 'settings_screen.dart';
 
@@ -108,10 +109,18 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 10),
           _ActionCard(
             title: 'Game Lab',
-            subtitle: 'Reflex drills for mental maths',
+            subtitle: state.gameLabUnlocked
+                ? 'Reflex drills for mental maths'
+                : 'Part of full access',
             icon: Icons.sports_esports_outlined,
             accent: const Color(0xFF8B5CF6),
-            onTap: () => _push(context, const GameLabScreen()),
+            locked: !state.gameLabUnlocked,
+            onTap: () => state.gameLabUnlocked
+                ? _push(context, const GameLabScreen())
+                : PaywallScreen.show(
+                    context,
+                    reason: 'The Game Lab is part of full access.',
+                  ),
           ),
           if (weak.isNotEmpty) ...[
             const SizedBox(height: 24),
@@ -258,6 +267,7 @@ class _ActionCard extends StatelessWidget {
     required this.icon,
     required this.accent,
     required this.onTap,
+    this.locked = false,
   });
 
   final String title;
@@ -265,6 +275,7 @@ class _ActionCard extends StatelessWidget {
   final IconData icon;
   final Color accent;
   final VoidCallback onTap;
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -289,7 +300,7 @@ class _ActionCard extends StatelessWidget {
                   color: accent.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(icon, color: accent),
+                child: Icon(locked ? Icons.lock_outline : icon, color: accent),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -313,8 +324,10 @@ class _ActionCard extends StatelessWidget {
                 ),
               ),
               Icon(
-                Icons.chevron_right,
-                color: theme.colorScheme.onSurfaceVariant,
+                locked ? Icons.workspace_premium : Icons.chevron_right,
+                color: locked
+                    ? AppTheme.caution
+                    : theme.colorScheme.onSurfaceVariant,
               ),
             ],
           ),

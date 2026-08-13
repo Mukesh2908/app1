@@ -8,12 +8,21 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import 'drill_screen.dart';
+import 'paywall_screen.dart';
 
 /// Browse the syllabus and launch a drill from any section.
 class SectionsScreen extends StatelessWidget {
   const SectionsScreen({super.key});
 
-  void _open(BuildContext context, Section section) {
+  void _open(BuildContext context, Section section, {required bool locked}) {
+    if (locked) {
+      PaywallScreen.show(
+        context,
+        reason: '${section.title} is part of full access.',
+      );
+      return;
+    }
+
     startDrill(
       context,
       title: section.title,
@@ -24,7 +33,8 @@ class SectionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final stats = context.watch<AppState>().weakAreaStats;
+    final state = context.watch<AppState>();
+    final stats = state.weakAreaStats;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Sections')),
@@ -40,15 +50,21 @@ class SectionsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          for (final section in Content.sections)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: SectionCard(
-                section: section,
-                questionCount: Content.questionsFor(section.id).length,
-                accuracy: _accuracyFor(section, stats),
-                onTap: () => _open(context, section),
-              ),
+          for (final (index, section) in Content.sections.indexed)
+            Builder(
+              builder: (context) {
+                final locked = !state.isSectionUnlocked(index);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: SectionCard(
+                    section: section,
+                    questionCount: Content.questionsFor(section.id).length,
+                    accuracy: locked ? null : _accuracyFor(section, stats),
+                    locked: locked,
+                    onTap: () => _open(context, section, locked: locked),
+                  ),
+                );
+              },
             ),
         ],
       ),

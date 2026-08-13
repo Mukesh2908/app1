@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'app.dart';
 import 'services/ads/ads_platform.dart';
 import 'services/ads/ads_service.dart';
+import 'services/purchase/purchase_platform.dart';
+import 'services/purchase/purchase_service.dart';
 import 'services/sound_service.dart';
 import 'state/app_state.dart';
 
@@ -24,5 +26,22 @@ Future<void> main() async {
   // needs a platform check.
   final AdsService ads = await createAdsService();
 
-  runApp(AptitudeLabApp(appState: appState, sounds: sounds, ads: ads));
+  // Billing resolves to an unavailable stub where there is no store.
+  final PurchaseService purchases = await createPurchaseService(
+    onUnlocked: () => appState.fullAccessUnlocked = true,
+  );
+
+  // Full access buys the ads away, so serving follows the entitlement.
+  void syncAds() => ads.enabled = !appState.fullAccessUnlocked;
+  syncAds();
+  appState.addListener(syncAds);
+
+  runApp(
+    AptitudeLabApp(
+      appState: appState,
+      sounds: sounds,
+      ads: ads,
+      purchases: purchases,
+    ),
+  );
 }

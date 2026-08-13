@@ -6,6 +6,7 @@ import 'screens/leaderboard_screen.dart';
 import 'screens/progress_screen.dart';
 import 'screens/sections_screen.dart';
 import 'services/ads/ads_service.dart';
+import 'services/purchase/purchase_service.dart';
 import 'services/sound_service.dart';
 import 'state/app_state.dart';
 import 'theme/app_theme.dart';
@@ -16,6 +17,7 @@ class AptitudeLabApp extends StatelessWidget {
     required this.appState,
     required this.sounds,
     required this.ads,
+    required this.purchases,
   });
 
   /// Loaded before the app starts, so the first frame already has real data.
@@ -27,6 +29,9 @@ class AptitudeLabApp extends StatelessWidget {
   /// Banner and interstitial serving.
   final AdsService ads;
 
+  /// Store access behind the paywall.
+  final PurchaseService purchases;
+
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
@@ -34,6 +39,7 @@ class AptitudeLabApp extends StatelessWidget {
         ChangeNotifierProvider<AppState>.value(value: appState),
         Provider<SoundService>.value(value: sounds),
         Provider<AdsService>.value(value: ads),
+        ChangeNotifierProvider<PurchaseService>.value(value: purchases),
       ],
       child: MaterialApp(
         title: 'Aptitude Lab',
