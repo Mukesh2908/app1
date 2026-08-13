@@ -53,7 +53,16 @@ class LeaderboardSnapshot {
 /// Supplies leaderboard data to the UI.
 abstract class LeaderboardService {
   Future<LeaderboardSnapshot> fetchTop({int limit = 20});
+
+  /// Publishes the user's standing after a session has been filed.
+  ///
+  /// Implementations that hold no remote state may ignore this.
+  Future<void> submitStanding();
 }
+
+/// Below this many lifetime questions a player is not ranked, so a single
+/// lucky answer cannot top the board at 100%.
+const int leaderboardMinQuestions = 10;
 
 /// Local stand-in that mixes the real user into a stable cast of bots.
 ///
@@ -68,6 +77,11 @@ class SimulatedLeaderboardService implements LeaderboardService {
     'Arjun', 'Ishita', 'Nikhil', 'Priya', 'Dev', 'Tara', 'Aditya', 'Neha',
     'Rahul', 'Kavya', 'Manav', 'Riya', 'Yash', 'Sneha', 'Karan', 'Pooja',
   ];
+
+  @override
+  Future<void> submitStanding() async {
+    // Nothing to publish: this board is generated locally on every read.
+  }
 
   @override
   Future<LeaderboardSnapshot> fetchTop({int limit = 20}) async {
@@ -88,7 +102,7 @@ class SimulatedLeaderboardService implements LeaderboardService {
     ];
 
     LeaderboardEntry? me;
-    if (_state.questionsAttempted > 0) {
+    if (_state.questionsAttempted >= leaderboardMinQuestions) {
       me = LeaderboardEntry(
         userId: 'me',
         displayName: 'You',

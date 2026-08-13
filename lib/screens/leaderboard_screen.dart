@@ -24,7 +24,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   void initState() {
     super.initState();
     _appState = context.read<AppState>();
-    _service = SimulatedLeaderboardService(_appState);
+    _service = context.read<LeaderboardService>();
     _knownSessionCount = _appState.sessionsCompleted;
     _future = _service.fetchTop();
     _appState.addListener(_onStateChanged);
@@ -141,7 +141,8 @@ class _Header extends StatelessWidget {
           const SizedBox(height: 16),
           if (me == null)
             Text(
-              'Answer a few questions to claim your place on the board.',
+              'Answer $leaderboardMinQuestions questions to claim your place '
+              'on the board.',
               style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
             )
           else

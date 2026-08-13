@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'app.dart';
 import 'services/ads/ads_platform.dart';
 import 'services/ads/ads_service.dart';
+import 'services/firestore_leaderboard_service.dart';
+import 'services/leaderboard_service.dart';
 import 'services/purchase/purchase_platform.dart';
 import 'services/purchase/purchase_service.dart';
 import 'services/sound_service.dart';
@@ -36,12 +38,18 @@ Future<void> main() async {
   syncAds();
   appState.addListener(syncAds);
 
+  // Firestore when Firebase is configured, the practice board otherwise.
+  final LeaderboardService leaderboard = await createLeaderboardService(
+    appState,
+  );
+
   runApp(
     AptitudeLabApp(
       appState: appState,
       sounds: sounds,
       ads: ads,
       purchases: purchases,
+      leaderboard: leaderboard,
     ),
   );
 }
