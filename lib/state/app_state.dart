@@ -1,18 +1,42 @@
 import '../models/passbook_entry.dart';
 import '../models/weak_area_stat.dart';
+import 'app_storage.dart';
 
-/// Central, in-memory store for everything the user accumulates.
+/// Central store for everything the user accumulates.
 ///
-/// Accessed through [AppState.instance].
+/// Accessed through [AppState.instance]. Call [load] once at startup to restore
+/// the previous session; after that every mutation writes straight back to
+/// disk, so callers never have to think about persistence.
 class AppState {
   AppState._();
 
   static final AppState instance = AppState._();
 
+  /// Sessions kept on disk. Older entries fall off the end of the passbook.
+  static const int passbookLimit = 200;
+
   final List<PassbookEntry> _passbookEntries = [];
   final Map<String, WeakAreaStat> _weakAreaStats = {};
   int _blitzHighScore = 0;
   bool _negMarking = false;
+
+  /// Null until [load] runs, which makes persistence a no-op in unit tests.
+  AppStorage? _storage;
+
+  /// Restores saved progress. Safe to call more than once.
+  Future<void> load() async {
+    final storage = await AppStorage.open();
+    _storage = storage;
+
+    _passbookEntries
+      ..clear()
+      ..addAll(storage.readPassbook());
+    _weakAreaStats
+      ..clear()
+      ..addAll(storage.readWeakAreas());
+    _blitzHighScore = storage.readBlitzHighScore();
+    _negMarking = storage.readNegMarking();
+  }
 
   /// Completed sessions, most recent first.
   List<PassbookEntry> get passbookEntries => List.unmodifiable(_passbookEntries);
@@ -28,23 +52,30 @@ class AppState {
   set negMarking(bool value) {
     if (_negMarking == value) return;
     _negMarking = value;
+    _storage?.writeNegMarking(value);
   }
 
   /// Folds a single answered question into the topic statistics.
   void recordAttempt({required String topic, required bool wasCorrect}) {
     final existing = _weakAreaStats[topic] ?? WeakAreaStat(topic: topic);
     _weakAreaStats[topic] = existing.merge(wasCorrect: wasCorrect);
+    _storage?.writeWeakAreas(_weakAreaStats);
   }
 
   /// Files a finished session in the passbook.
   void recordSession(PassbookEntry entry) {
     _passbookEntries.insert(0, entry);
+    if (_passbookEntries.length > passbookLimit) {
+      _passbookEntries.removeRange(passbookLimit, _passbookEntries.length);
+    }
+    _storage?.writePassbook(_passbookEntries);
   }
 
   /// Keeps the best blitz score seen so far. Returns true on a new record.
   bool submitBlitzScore(int score) {
     if (score <= _blitzHighScore) return false;
     _blitzHighScore = score;
+    _storage?.writeBlitzHighScore(score);
     return true;
   }
 
@@ -52,6 +83,7 @@ class AppState {
     _passbookEntries.clear();
     _weakAreaStats.clear();
     _blitzHighScore = 0;
+    _storage?.clearProgress();
   }
 
   // ------------------------------------------------------------- derived

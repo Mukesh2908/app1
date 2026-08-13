@@ -60,4 +60,32 @@ class PassbookEntry {
     if (attempted == 0) return Duration.zero;
     return Duration(microseconds: elapsed.inMicroseconds ~/ attempted);
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'recordedAt': recordedAt.millisecondsSinceEpoch,
+        'mode': mode.name,
+        'title': title,
+        'total': total,
+        'correct': correct,
+        'wrong': wrong,
+        'skipped': skipped,
+        'score': score,
+        'elapsedMs': elapsed.inMilliseconds,
+      };
+
+  factory PassbookEntry.fromJson(Map<String, dynamic> json) => PassbookEntry(
+        id: json['id'] as String,
+        recordedAt: DateTime.fromMillisecondsSinceEpoch(
+          json['recordedAt'] as int,
+        ),
+        mode: SessionMode.fromName(json['mode'] as String),
+        title: json['title'] as String,
+        total: json['total'] as int,
+        correct: json['correct'] as int,
+        wrong: json['wrong'] as int,
+        skipped: json['skipped'] as int,
+        score: (json['score'] as num).toDouble(),
+        elapsed: Duration(milliseconds: json['elapsedMs'] as int),
+      );
 }

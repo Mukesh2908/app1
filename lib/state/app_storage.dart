@@ -1,0 +1,107 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/passbook_entry.dart';
+import '../models/weak_area_stat.dart';
+
+/// Reads and writes the durable slice of [AppState] through
+/// `shared_preferences`.
+///
+/// Writes are fire-and-forget: `shared_preferences` updates its in-memory cache
+/// synchronously and flushes to disk in the background, so callers never have to
+/// await a save.
+class AppStorage {
+  AppStorage(this._prefs);
+
+  static const String _keyPassbook = 'passbook_entries';
+  static const String _keyWeakAreas = 'weak_area_stats';
+  static const String _keyBlitzHighScore = 'blitz_high_score';
+  static const String _keyNegMarking = 'neg_marking';
+
+  final SharedPreferences _prefs;
+
+  static Future<AppStorage> open() async =>
+      AppStorage(await SharedPreferences.getInstance());
+
+  // ------------------------------------------------------------- passbook
+
+  /// Stored sessions, newest first. Rows that fail to parse are dropped rather
+  /// than taking the whole history down with them.
+  List<PassbookEntry> readPassbook() {
+    final raw = _prefs.getStringList(_keyPassbook);
+    if (raw == null) return [];
+
+    final entries = <PassbookEntry>[];
+    for (final row in raw) {
+      final entry = _decode(row, PassbookEntry.fromJson);
+      if (entry != null) entries.add(entry);
+    }
+    return entries;
+  }
+
+  void writePassbook(List<PassbookEntry> entries) {
+    unawaited(
+      _prefs.setStringList(
+        _keyPassbook,
+        entries.map((entry) => jsonEncode(entry.toJson())).toList(),
+      ),
+    );
+  }
+
+  // ------------------------------------------------------------ weak areas
+
+  Map<String, WeakAreaStat> readWeakAreas() {
+    final raw = _prefs.getStringList(_keyWeakAreas);
+    if (raw == null) return {};
+
+    final stats = <String, WeakAreaStat>{};
+    for (final row in raw) {
+      final stat = _decode(row, WeakAreaStat.fromJson);
+      if (stat != null) stats[stat.topic] = stat;
+    }
+    return stats;
+  }
+
+  void writeWeakAreas(Map<String, WeakAreaStat> stats) {
+    unawaited(
+      _prefs.setStringList(
+        _keyWeakAreas,
+        stats.values.map((stat) => jsonEncode(stat.toJson())).toList(),
+      ),
+    );
+  }
+
+  // --------------------------------------------------------------- scalars
+
+  int readBlitzHighScore() => _prefs.getInt(_keyBlitzHighScore) ?? 0;
+
+  void writeBlitzHighScore(int score) {
+    unawaited(_prefs.setInt(_keyBlitzHighScore, score));
+  }
+
+  bool readNegMarking() => _prefs.getBool(_keyNegMarking) ?? false;
+
+  void writeNegMarking(bool enabled) {
+    unawaited(_prefs.setBool(_keyNegMarking, enabled));
+  }
+
+  /// Drops progress but leaves preferences such as negative marking alone.
+  void clearProgress() {
+    unawaited(_prefs.remove(_keyPassbook));
+    unawaited(_prefs.remove(_keyWeakAreas));
+    unawaited(_prefs.remove(_keyBlitzHighScore));
+  }
+
+  /// Decodes one stored row, returning null when it is unreadable.
+  static T? _decode<T>(String row, T Function(Map<String, dynamic>) fromJson) {
+    try {
+      return fromJson(jsonDecode(row) as Map<String, dynamic>);
+    } catch (error) {
+      debugPrint('AppStorage: dropping unreadable row ($error)');
+      return null;
+    }
+  }
+}

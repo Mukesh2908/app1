@@ -26,4 +26,16 @@ class WeakAreaStat {
         attempted: attempted + 1,
         correct: correct + (wasCorrect ? 1 : 0),
       );
+
+  Map<String, dynamic> toJson() => {
+        'topic': topic,
+        'attempted': attempted,
+        'correct': correct,
+      };
+
+  factory WeakAreaStat.fromJson(Map<String, dynamic> json) => WeakAreaStat(
+        topic: json['topic'] as String,
+        attempted: json['attempted'] as int,
+        correct: json['correct'] as int,
+      );
 }
