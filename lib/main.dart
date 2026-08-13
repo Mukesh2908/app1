@@ -14,8 +14,9 @@ Future<void> main() async {
 
   // The cues read the live preference, so the settings toggle takes effect
   // without any extra plumbing.
-  final sounds = AudioPlayersSoundService(isEnabled: () => appState.soundEnabled);
-  await sounds.warmUp();
+  final sounds = await SoundService.forPlatform(
+    isEnabled: () => appState.soundEnabled,
+  );
 
   runApp(AptitudeLabApp(appState: appState, sounds: sounds));
 }

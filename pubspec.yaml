@@ -48,6 +48,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -93,3 +95,35 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Launcher icons. Placeholder art lives in assets/icon/ - drop replacements in
+# with the same filenames and re-run `dart run flutter_launcher_icons`.
+flutter_launcher_icons:
+  image_path: "assets/icon/icon.png"
+  android: "launcher_icon"
+  adaptive_icon_background: "#4F7CFF"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+  ios: true
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: "assets/icon/icon.png"
+    background_color: "#F6F7FB"
+    theme_color: "#4F7CFF"
+
+# Native splash. Re-run `dart run flutter_native_splash:create` after changing
+# either the art or the colours below.
+flutter_native_splash:
+  color: "#F6F7FB"
+  color_dark: "#101216"
+  image: "assets/icon/splash.png"
+  image_dark: "assets/icon/splash.png"
+  android: true
+  ios: true
+  web: true
+  android_12:
+    image: "assets/icon/splash.png"
+    color: "#F6F7FB"
+    color_dark: "#101216"
+    icon_background_color: "#F6F7FB"
+    icon_background_color_dark: "#101216"

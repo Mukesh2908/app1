@@ -3,6 +3,21 @@ import 'package:flutter/foundation.dart';
 
 /// Short feedback cues played as answers are graded.
 abstract class SoundService {
+  /// Builds the right implementation for the platform, ready to play.
+  ///
+  /// `audioplayers` has no working global event channel under Flutter web and
+  /// throws while a player is being constructed, so the web build runs silent
+  /// rather than logging an error on every launch.
+  static Future<SoundService> forPlatform({
+    required ValueGetter<bool> isEnabled,
+  }) async {
+    if (kIsWeb) return const SilentSoundService();
+
+    final service = AudioPlayersSoundService(isEnabled: isEnabled);
+    await service.warmUp();
+    return service;
+  }
+
   /// Plays the confirmation cue.
   void correct();
 

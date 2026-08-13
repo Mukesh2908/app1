@@ -1,11 +1,11 @@
 {
-    "name": "aptitude_lab",
-    "short_name": "aptitude_lab",
+    "name": "Aptitude Lab",
+    "short_name": "Aptitude Lab",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F6F7FB",
+    "theme_color": "#4F7CFF",
+    "description": "Drills, blitz rounds and reflex games for aptitude practice.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
