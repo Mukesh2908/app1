@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../engine/drill_engine.dart';
 import '../models/passbook_entry.dart';
@@ -23,6 +24,7 @@ class BlitzScreen extends StatefulWidget {
 }
 
 class _BlitzScreenState extends State<BlitzScreen> {
+  late final AppState _appState;
   late final DrillEngine _engine;
   Timer? _ticker;
   int _secondsLeft = BlitzScreen.roundLength.inSeconds;
@@ -33,11 +35,12 @@ class _BlitzScreenState extends State<BlitzScreen> {
   @override
   void initState() {
     super.initState();
+    _appState = context.read<AppState>();
     _engine = DrillEngine.shuffled(
       pool: widget.questions,
       // A blitz rewards speed, so wrong answers never cost marks here.
       negMarking: false,
-      onAttempt: AppState.instance.recordAttempt,
+      onAttempt: _appState.recordAttempt,
     );
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
@@ -83,8 +86,8 @@ class _BlitzScreenState extends State<BlitzScreen> {
       title: 'Blitz round',
       mode: SessionMode.blitz,
     );
-    AppState.instance.recordSession(entry);
-    final isRecord = AppState.instance.submitBlitzScore(entry.correct);
+    _appState.recordSession(entry);
+    final isRecord = _appState.submitBlitzScore(entry.correct);
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(

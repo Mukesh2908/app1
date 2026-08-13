@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../services/leaderboard_service.dart';
+import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 
@@ -13,13 +15,33 @@ class LeaderboardScreen extends StatefulWidget {
 }
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
-  final LeaderboardService _service = const SimulatedLeaderboardService();
+  late final AppState _appState;
+  late final LeaderboardService _service;
   late Future<LeaderboardSnapshot> _future;
+  int _knownSessionCount = 0;
 
   @override
   void initState() {
     super.initState();
+    _appState = context.read<AppState>();
+    _service = SimulatedLeaderboardService(_appState);
+    _knownSessionCount = _appState.sessionsCompleted;
     _future = _service.fetchTop();
+    _appState.addListener(_onStateChanged);
+  }
+
+  @override
+  void dispose() {
+    _appState.removeListener(_onStateChanged);
+    super.dispose();
+  }
+
+  /// Refetch once a session lands, but ignore the per-question chatter that
+  /// arrives while a drill is still running.
+  void _onStateChanged() {
+    if (_appState.sessionsCompleted == _knownSessionCount) return;
+    _knownSessionCount = _appState.sessionsCompleted;
+    if (mounted) _refresh();
   }
 
   Future<void> _refresh() async {

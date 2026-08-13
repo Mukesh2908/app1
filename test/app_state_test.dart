@@ -23,9 +23,9 @@ PassbookEntry _entry({
 }
 
 void main() {
-  final state = AppState.instance;
+  late AppState state;
 
-  setUp(state.resetProgress);
+  setUp(() => state = AppState());
 
   group('weak areas', () {
     test('accumulates attempts per topic', () {

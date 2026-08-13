@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../engine/drill_engine.dart';
 import '../models/question.dart';
@@ -25,6 +26,7 @@ class DrillScreen extends StatefulWidget {
 }
 
 class _DrillScreenState extends State<DrillScreen> {
+  late final AppState _appState;
   late final DrillEngine _engine;
   int? _selected;
   DrillResolution? _resolution;
@@ -32,11 +34,14 @@ class _DrillScreenState extends State<DrillScreen> {
   @override
   void initState() {
     super.initState();
+    // Held for the life of the drill so the engine and the finish handler keep
+    // talking to the same store without touching context mid-run.
+    _appState = context.read<AppState>();
     _engine = DrillEngine.shuffled(
       pool: widget.questions,
-      negMarking: AppState.instance.negMarking,
+      negMarking: _appState.negMarking,
       limit: widget.questionLimit,
-      onAttempt: AppState.instance.recordAttempt,
+      onAttempt: _appState.recordAttempt,
     );
   }
 
@@ -71,7 +76,7 @@ class _DrillScreenState extends State<DrillScreen> {
 
   void _finish() {
     final entry = _engine.buildEntry(title: widget.title);
-    AppState.instance.recordSession(entry);
+    _appState.recordSession(entry);
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(

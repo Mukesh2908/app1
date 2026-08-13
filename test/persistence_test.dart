@@ -109,9 +109,8 @@ void main() {
 
   group('AppState persistence', () {
     test('survives a restart', () async {
-      final state = AppState.instance;
+      final state = AppState();
       await state.load();
-      state.resetProgress();
 
       state.negMarking = true;
       state.recordAttempt(topic: 'Percentages', wasCorrect: true);
@@ -119,20 +118,20 @@ void main() {
       state.recordSession(_entry('session-1'));
       state.submitBlitzScore(17);
 
-      // A fresh load stands in for the next app launch.
-      await state.load();
+      // A brand new instance stands in for the next app launch.
+      final restarted = AppState();
+      await restarted.load();
 
-      expect(state.negMarking, isTrue);
-      expect(state.blitzHighScore, 17);
-      expect(state.passbookEntries.single.id, 'session-1');
-      expect(state.weakAreaStats['Percentages']!.attempted, 2);
-      expect(state.weakAreaStats['Percentages']!.correct, 1);
+      expect(restarted.negMarking, isTrue);
+      expect(restarted.blitzHighScore, 17);
+      expect(restarted.passbookEntries.single.id, 'session-1');
+      expect(restarted.weakAreaStats['Percentages']!.attempted, 2);
+      expect(restarted.weakAreaStats['Percentages']!.correct, 1);
     });
 
     test('caps the passbook at the stored limit', () async {
-      final state = AppState.instance;
+      final state = AppState();
       await state.load();
-      state.resetProgress();
 
       for (var i = 0; i <= AppState.passbookLimit + 5; i++) {
         state.recordSession(_entry('session-$i'));
@@ -147,15 +146,17 @@ void main() {
     });
 
     test('resetProgress clears the stored passbook too', () async {
-      final state = AppState.instance;
+      final state = AppState();
       await state.load();
       state.recordSession(_entry('gone'));
 
       state.resetProgress();
-      await state.load();
 
-      expect(state.passbookEntries, isEmpty);
-      expect(state.blitzHighScore, 0);
+      final restarted = AppState();
+      await restarted.load();
+
+      expect(restarted.passbookEntries, isEmpty);
+      expect(restarted.blitzHighScore, 0);
     });
   });
 }

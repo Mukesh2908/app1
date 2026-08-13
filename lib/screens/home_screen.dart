@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../data/content.dart';
 import '../state/app_state.dart';
@@ -11,37 +12,23 @@ import 'progress_screen.dart';
 import 'settings_screen.dart';
 
 /// Dashboard: streak, headline numbers, quick actions and recent activity.
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  AppState get _state => AppState.instance;
-
-  Future<void> _push(Widget screen) async {
-    await Navigator.of(context).push<void>(
+  void _push(BuildContext context, Widget screen) {
+    Navigator.of(context).push<void>(
       MaterialPageRoute<void>(builder: (_) => screen),
     );
-    if (mounted) setState(() {});
-  }
-
-  Future<void> _quickDrill() async {
-    await startDrill(
-      context,
-      title: 'Mixed drill',
-      questions: Content.questions,
-    );
-    if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final recent = _state.passbookEntries.take(3).toList();
-    final weak = _state.weakTopics.take(3).toList();
+    // Watching the state means the dashboard refreshes itself the moment a
+    // drill files its result - no manual setState on the way back.
+    final state = context.watch<AppState>();
+    final recent = state.passbookEntries.take(3).toList();
+    final weak = state.weakTopics.take(3).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -53,7 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
           IconButton(
             tooltip: 'Settings',
             icon: const Icon(Icons.settings_outlined),
-            onPressed: () => _push(const SettingsScreen()),
+            onPressed: () => _push(context, const SettingsScreen()),
           ),
         ],
       ),
@@ -61,9 +48,9 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: AppTheme.pagePadding,
         children: [
           _StreakCard(
-            streak: _state.dayStreak,
-            accuracy: _state.lifetimeAccuracy,
-            attempted: _state.questionsAttempted,
+            streak: state.dayStreak,
+            accuracy: state.lifetimeAccuracy,
+            attempted: state.questionsAttempted,
           ),
           const SizedBox(height: 12),
           Row(
@@ -71,7 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: StatTile(
                   label: 'Sessions',
-                  value: '${_state.sessionsCompleted}',
+                  value: '${state.sessionsCompleted}',
                   icon: Icons.receipt_long_outlined,
                 ),
               ),
@@ -79,7 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: StatTile(
                   label: 'Questions',
-                  value: '${_state.questionsAttempted}',
+                  value: '${state.questionsAttempted}',
                   icon: Icons.help_outline,
                 ),
               ),
@@ -87,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: StatTile(
                   label: 'Blitz best',
-                  value: '${_state.blitzHighScore}',
+                  value: '${state.blitzHighScore}',
                   icon: Icons.bolt,
                   accent: AppTheme.caution,
                 ),
@@ -101,15 +88,19 @@ class _HomeScreenState extends State<HomeScreen> {
             subtitle: '10 mixed questions, self-marking',
             icon: Icons.play_circle_outline,
             accent: theme.colorScheme.primary,
-            onTap: _quickDrill,
+            onTap: () => startDrill(
+              context,
+              title: 'Mixed drill',
+              questions: Content.questions,
+            ),
           ),
           const SizedBox(height: 10),
           _ActionCard(
             title: 'Blitz',
-            subtitle: '90 seconds - beat ${_state.blitzHighScore}',
+            subtitle: '90 seconds - beat ${state.blitzHighScore}',
             icon: Icons.bolt,
             accent: AppTheme.caution,
-            onTap: () => _push(BlitzScreen(questions: Content.questions)),
+            onTap: () => _push(context, BlitzScreen(questions: Content.questions)),
           ),
           const SizedBox(height: 10),
           _ActionCard(
@@ -117,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
             subtitle: 'Reflex drills for mental maths',
             icon: Icons.sports_esports_outlined,
             accent: const Color(0xFF8B5CF6),
-            onTap: () => _push(const GameLabScreen()),
+            onTap: () => _push(context, const GameLabScreen()),
           ),
           if (weak.isNotEmpty) ...[
             const SizedBox(height: 24),

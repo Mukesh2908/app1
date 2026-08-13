@@ -59,7 +59,9 @@ abstract class LeaderboardService {
 ///
 /// Keeps the leaderboard screen useful before a backend exists.
 class SimulatedLeaderboardService implements LeaderboardService {
-  const SimulatedLeaderboardService();
+  const SimulatedLeaderboardService(this._state);
+
+  final AppState _state;
 
   static const List<String> _names = [
     'Aarav', 'Diya', 'Rohan', 'Meera', 'Kabir', 'Ananya', 'Vikram', 'Sara',
@@ -85,15 +87,14 @@ class SimulatedLeaderboardService implements LeaderboardService {
         ),
     ];
 
-    final state = AppState.instance;
     LeaderboardEntry? me;
-    if (state.questionsAttempted > 0) {
+    if (_state.questionsAttempted > 0) {
       me = LeaderboardEntry(
         userId: 'me',
         displayName: 'You',
-        accuracy: state.lifetimeAccuracy,
-        sessions: state.sessionsCompleted,
-        questions: state.questionsAttempted,
+        accuracy: _state.lifetimeAccuracy,
+        sessions: _state.sessionsCompleted,
+        questions: _state.questionsAttempted,
         isCurrentUser: true,
       );
       rows.add(me);

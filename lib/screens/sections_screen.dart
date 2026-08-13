@@ -1,33 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../data/content.dart';
 import '../models/section.dart';
+import '../models/weak_area_stat.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import 'drill_screen.dart';
 
 /// Browse the syllabus and launch a drill from any section.
-class SectionsScreen extends StatefulWidget {
+class SectionsScreen extends StatelessWidget {
   const SectionsScreen({super.key});
 
-  @override
-  State<SectionsScreen> createState() => _SectionsScreenState();
-}
-
-class _SectionsScreenState extends State<SectionsScreen> {
-  Future<void> _open(Section section) async {
-    await startDrill(
+  void _open(BuildContext context, Section section) {
+    startDrill(
       context,
       title: section.title,
       questions: Content.questionsFor(section.id),
     );
-    if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final stats = context.watch<AppState>().weakAreaStats;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Sections')),
@@ -49,8 +46,8 @@ class _SectionsScreenState extends State<SectionsScreen> {
               child: SectionCard(
                 section: section,
                 questionCount: Content.questionsFor(section.id).length,
-                accuracy: _accuracyFor(section),
-                onTap: () => _open(section),
+                accuracy: _accuracyFor(section, stats),
+                onTap: () => _open(context, section),
               ),
             ),
         ],
@@ -59,11 +56,10 @@ class _SectionsScreenState extends State<SectionsScreen> {
   }
 
   /// Average accuracy across the topics that appear in [section].
-  double? _accuracyFor(Section section) {
+  double? _accuracyFor(Section section, Map<String, WeakAreaStat> stats) {
     final topics = Content.questionsFor(section.id)
         .map((question) => question.topic)
         .toSet();
-    final stats = AppState.instance.weakAreaStats;
 
     var attempted = 0;
     var correct = 0;

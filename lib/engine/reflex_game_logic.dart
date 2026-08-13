@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
+import 'package:provider/provider.dart';
 
 import '../models/passbook_entry.dart';
 import '../state/app_state.dart';
@@ -80,6 +81,10 @@ mixin ReflexGameLogic<T extends StatefulWidget> on State<T> {
   Timer? _ticker;
   final Stopwatch _stopwatch = Stopwatch();
 
+  /// Captured when a run starts so the passbook hand-off never has to reach for
+  /// the context from inside a timer callback.
+  AppState? _appState;
+
   int _score = 0;
   int _streak = 0;
   int _bestStreak = 0;
@@ -129,6 +134,7 @@ mixin ReflexGameLogic<T extends StatefulWidget> on State<T> {
   /// Starts, or restarts, a run.
   void startGame() {
     _ticker?.cancel();
+    _appState = context.read<AppState>();
     setState(() {
       _score = 0;
       _streak = 0;
@@ -235,7 +241,7 @@ mixin ReflexGameLogic<T extends StatefulWidget> on State<T> {
     _isRunning = false;
     _isOver = true;
 
-    AppState.instance.recordSession(
+    _appState?.recordSession(
       PassbookEntry(
         id: '${DateTime.now().microsecondsSinceEpoch}-${random.nextInt(9999)}',
         recordedAt: DateTime.now(),

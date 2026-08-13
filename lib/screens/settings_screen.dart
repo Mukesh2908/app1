@@ -1,20 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
-  @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
-}
+  Future<void> _confirmReset(BuildContext context) async {
+    // Captured before the await so nothing reaches for a stale context after.
+    final state = context.read<AppState>();
+    final messenger = ScaffoldMessenger.of(context);
 
-class _SettingsScreenState extends State<SettingsScreen> {
-  AppState get _state => AppState.instance;
-
-  Future<void> _confirmReset() async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -37,10 +35,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
 
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true) return;
 
-    setState(_state.resetProgress);
-    ScaffoldMessenger.of(context).showSnackBar(
+    state.resetProgress();
+    messenger.showSnackBar(
       const SnackBar(content: Text('Progress cleared')),
     );
   }
@@ -48,6 +46,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final state = context.watch<AppState>();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -55,19 +54,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
         padding: AppTheme.pagePadding,
         children: [
           const SectionHeader(title: 'Exam rules'),
-          Container(
-            decoration: AppTheme.panelDecoration(context),
+          // A Material rather than a decorated Container, so the tile's ink
+          // splash is not painted behind an opaque background.
+          Material(
+            color: AppTheme.panel(context),
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radius),
+              side: BorderSide(
+                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+              ),
+            ),
             child: SwitchListTile(
-              value: _state.negMarking,
-              onChanged: (value) => setState(() => _state.negMarking = value),
+              value: state.negMarking,
+              onChanged: (value) =>
+                  context.read<AppState>().negMarking = value,
               title: const Text('Negative marking'),
               subtitle: const Text(
                 'Deduct 0.25 marks for every wrong answer in drills',
               ),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppTheme.radius),
-              ),
             ),
           ),
           const SizedBox(height: 24),
@@ -79,22 +85,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 _Record(
                   label: 'Blitz high score',
-                  value: '${_state.blitzHighScore}',
+                  value: '${state.blitzHighScore}',
                 ),
                 const Divider(height: 22),
                 _Record(
                   label: 'Sessions completed',
-                  value: '${_state.sessionsCompleted}',
+                  value: '${state.sessionsCompleted}',
                 ),
                 const Divider(height: 22),
                 _Record(
                   label: 'Questions attempted',
-                  value: '${_state.questionsAttempted}',
+                  value: '${state.questionsAttempted}',
                 ),
                 const Divider(height: 22),
                 _Record(
                   label: 'Lifetime accuracy',
-                  value: '${(_state.lifetimeAccuracy * 100).round()}%',
+                  value: '${(state.lifetimeAccuracy * 100).round()}%',
                 ),
               ],
             ),
@@ -102,7 +108,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 24),
           const SectionHeader(title: 'Data'),
           OutlinedButton.icon(
-            onPressed: _confirmReset,
+            onPressed: () => _confirmReset(context),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppTheme.negative,
               side: const BorderSide(color: AppTheme.negative),

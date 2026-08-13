@@ -8,7 +8,8 @@ Future<void> main() async {
 
   // Restore the passbook, topic stats and settings before the first frame so
   // the home screen opens with real numbers rather than zeroes.
-  await AppState.instance.load();
+  final appState = AppState();
+  await appState.load();
 
-  runApp(const AptitudeLabApp());
+  runApp(AptitudeLabApp(appState: appState));
 }

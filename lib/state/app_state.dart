@@ -1,17 +1,17 @@
+import 'package:flutter/foundation.dart';
+
 import '../models/passbook_entry.dart';
 import '../models/weak_area_stat.dart';
 import 'app_storage.dart';
 
 /// Central store for everything the user accumulates.
 ///
-/// Accessed through [AppState.instance]. Call [load] once at startup to restore
-/// the previous session; after that every mutation writes straight back to
-/// disk, so callers never have to think about persistence.
-class AppState {
-  AppState._();
-
-  static final AppState instance = AppState._();
-
+/// Provided to the widget tree as a `ChangeNotifierProvider`; read it with
+/// `context.watch<AppState>()` to rebuild on change, or `context.read<AppState>()`
+/// to fire an action. Call [load] once at startup to restore the previous
+/// session; after that every mutation writes straight back to disk, so callers
+/// never have to think about persistence.
+class AppState extends ChangeNotifier {
   /// Sessions kept on disk. Older entries fall off the end of the passbook.
   static const int passbookLimit = 200;
 
@@ -36,6 +36,8 @@ class AppState {
       ..addAll(storage.readWeakAreas());
     _blitzHighScore = storage.readBlitzHighScore();
     _negMarking = storage.readNegMarking();
+
+    notifyListeners();
   }
 
   /// Completed sessions, most recent first.
@@ -53,6 +55,7 @@ class AppState {
     if (_negMarking == value) return;
     _negMarking = value;
     _storage?.writeNegMarking(value);
+    notifyListeners();
   }
 
   /// Folds a single answered question into the topic statistics.
@@ -60,6 +63,7 @@ class AppState {
     final existing = _weakAreaStats[topic] ?? WeakAreaStat(topic: topic);
     _weakAreaStats[topic] = existing.merge(wasCorrect: wasCorrect);
     _storage?.writeWeakAreas(_weakAreaStats);
+    notifyListeners();
   }
 
   /// Files a finished session in the passbook.
@@ -69,6 +73,7 @@ class AppState {
       _passbookEntries.removeRange(passbookLimit, _passbookEntries.length);
     }
     _storage?.writePassbook(_passbookEntries);
+    notifyListeners();
   }
 
   /// Keeps the best blitz score seen so far. Returns true on a new record.
@@ -76,6 +81,7 @@ class AppState {
     if (score <= _blitzHighScore) return false;
     _blitzHighScore = score;
     _storage?.writeBlitzHighScore(score);
+    notifyListeners();
     return true;
   }
 
@@ -84,6 +90,7 @@ class AppState {
     _weakAreaStats.clear();
     _blitzHighScore = 0;
     _storage?.clearProgress();
+    notifyListeners();
   }
 
   // ------------------------------------------------------------- derived

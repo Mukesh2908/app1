@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/passbook_entry.dart';
 import '../models/weak_area_stat.dart';
@@ -39,7 +40,7 @@ class PassbookTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final entries = AppState.instance.passbookEntries;
+    final entries = context.watch<AppState>().passbookEntries;
 
     if (entries.isEmpty) {
       return const EmptyState(
@@ -201,7 +202,7 @@ class WeakAreasTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final ranked = AppState.instance.rankedTopics;
+    final ranked = context.watch<AppState>().rankedTopics;
 
     if (ranked.isEmpty) {
       return const EmptyState(

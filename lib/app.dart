@@ -1,22 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'screens/home_screen.dart';
 import 'screens/leaderboard_screen.dart';
 import 'screens/progress_screen.dart';
 import 'screens/sections_screen.dart';
+import 'state/app_state.dart';
 import 'theme/app_theme.dart';
 
 class AptitudeLabApp extends StatelessWidget {
-  const AptitudeLabApp({super.key});
+  const AptitudeLabApp({super.key, required this.appState});
+
+  /// Loaded before the app starts, so the first frame already has real data.
+  final AppState appState;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Aptitude Lab',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      home: const RootShell(),
+    return ChangeNotifierProvider<AppState>.value(
+      value: appState,
+      child: MaterialApp(
+        title: 'Aptitude Lab',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        home: const RootShell(),
+      ),
     );
   }
 }
