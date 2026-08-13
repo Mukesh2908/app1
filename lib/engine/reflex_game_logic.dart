@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 
 import '../models/passbook_entry.dart';
+import '../services/sound_service.dart';
 import '../state/app_state.dart';
 
 /// One prompt shown during a Game Lab round.
@@ -85,6 +86,9 @@ mixin ReflexGameLogic<T extends StatefulWidget> on State<T> {
   /// the context from inside a timer callback.
   AppState? _appState;
 
+  /// Likewise for the feedback cues fired from [resolve].
+  SoundService _sounds = const SilentSoundService();
+
   int _score = 0;
   int _streak = 0;
   int _bestStreak = 0;
@@ -135,6 +139,7 @@ mixin ReflexGameLogic<T extends StatefulWidget> on State<T> {
   void startGame() {
     _ticker?.cancel();
     _appState = context.read<AppState>();
+    _sounds = context.read<SoundService>();
     setState(() {
       _score = 0;
       _streak = 0;
@@ -174,10 +179,12 @@ mixin ReflexGameLogic<T extends StatefulWidget> on State<T> {
       _bestStreak = max(_bestStreak, _streak);
       // A modest streak bonus rewards sustained accuracy without runaway scores.
       delta = 10 + min(_streak - 1, 5) * 2;
+      _sounds.correct();
     } else {
       _misses++;
       _streak = 0;
       _lives--;
+      _sounds.wrong();
     }
     _score = max(0, _score + delta);
 

@@ -77,6 +77,28 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
+          const SectionHeader(title: 'Feedback'),
+          Material(
+            color: AppTheme.panel(context),
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radius),
+              side: BorderSide(
+                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+              ),
+            ),
+            child: SwitchListTile(
+              value: state.soundEnabled,
+              onChanged: (value) =>
+                  context.read<AppState>().soundEnabled = value,
+              title: const Text('Answer sounds'),
+              subtitle: const Text(
+                'Play a short cue for every right and wrong answer',
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+            ),
+          ),
+          const SizedBox(height: 24),
           const SectionHeader(title: 'Your records'),
           Container(
             padding: const EdgeInsets.all(16),

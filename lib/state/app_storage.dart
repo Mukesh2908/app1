@@ -20,6 +20,7 @@ class AppStorage {
   static const String _keyWeakAreas = 'weak_area_stats';
   static const String _keyBlitzHighScore = 'blitz_high_score';
   static const String _keyNegMarking = 'neg_marking';
+  static const String _keySoundEnabled = 'sound_enabled';
 
   final SharedPreferences _prefs;
 
@@ -86,6 +87,13 @@ class AppStorage {
 
   void writeNegMarking(bool enabled) {
     unawaited(_prefs.setBool(_keyNegMarking, enabled));
+  }
+
+  /// Sound is on unless the user has turned it off.
+  bool readSoundEnabled() => _prefs.getBool(_keySoundEnabled) ?? true;
+
+  void writeSoundEnabled(bool enabled) {
+    unawaited(_prefs.setBool(_keySoundEnabled, enabled));
   }
 
   /// Drops progress but leaves preferences such as negative marking alone.

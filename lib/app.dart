@@ -5,19 +5,30 @@ import 'screens/home_screen.dart';
 import 'screens/leaderboard_screen.dart';
 import 'screens/progress_screen.dart';
 import 'screens/sections_screen.dart';
+import 'services/sound_service.dart';
 import 'state/app_state.dart';
 import 'theme/app_theme.dart';
 
 class AptitudeLabApp extends StatelessWidget {
-  const AptitudeLabApp({super.key, required this.appState});
+  const AptitudeLabApp({
+    super.key,
+    required this.appState,
+    required this.sounds,
+  });
 
   /// Loaded before the app starts, so the first frame already has real data.
   final AppState appState;
 
+  /// Feedback cues, shared by the drill engine and every Game Lab mode.
+  final SoundService sounds;
+
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<AppState>.value(
-      value: appState,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AppState>.value(value: appState),
+        Provider<SoundService>.value(value: sounds),
+      ],
       child: MaterialApp(
         title: 'Aptitude Lab',
         debugShowCheckedModeBanner: false,

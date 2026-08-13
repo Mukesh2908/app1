@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app.dart';
+import 'services/sound_service.dart';
 import 'state/app_state.dart';
 
 Future<void> main() async {
@@ -11,5 +12,10 @@ Future<void> main() async {
   final appState = AppState();
   await appState.load();
 
-  runApp(AptitudeLabApp(appState: appState));
+  // The cues read the live preference, so the settings toggle takes effect
+  // without any extra plumbing.
+  final sounds = AudioPlayersSoundService(isEnabled: () => appState.soundEnabled);
+  await sounds.warmUp();
+
+  runApp(AptitudeLabApp(appState: appState, sounds: sounds));
 }

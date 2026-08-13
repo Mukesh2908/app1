@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../models/passbook_entry.dart';
 import '../models/question.dart';
+import '../services/sound_service.dart';
 
 /// How a single question was answered.
 enum AnswerOutcome { correct, wrong, skipped }
@@ -42,6 +43,7 @@ class DrillEngine {
     required List<Question> questions,
     required this.negMarking,
     this.onAttempt,
+    this.sounds = const SilentSoundService(),
   }) : _questions = List.unmodifiable(questions) {
     _stopwatch.start();
   }
@@ -53,6 +55,7 @@ class DrillEngine {
     int? limit,
     Random? random,
     void Function({required String topic, required bool wasCorrect})? onAttempt,
+    SoundService sounds = const SilentSoundService(),
   }) {
     final shuffled = List<Question>.of(pool)..shuffle(random ?? Random());
     final take = limit == null ? shuffled.length : min(limit, shuffled.length);
@@ -60,6 +63,7 @@ class DrillEngine {
       questions: shuffled.take(take).toList(),
       negMarking: negMarking,
       onAttempt: onAttempt,
+      sounds: sounds,
     );
   }
 
@@ -72,6 +76,9 @@ class DrillEngine {
   /// Called once per answered question so callers can update topic stats.
   final void Function({required String topic, required bool wasCorrect})?
       onAttempt;
+
+  /// Feedback cues played as each answer is graded.
+  final SoundService sounds;
 
   final Stopwatch _stopwatch = Stopwatch();
 
@@ -116,16 +123,19 @@ class DrillEngine {
     double delta = 0;
 
     if (selectedIndex == null) {
+      // A skip is a deliberate choice, so it passes without a cue.
       outcome = AnswerOutcome.skipped;
       _skipped++;
     } else if (question.isCorrect(selectedIndex)) {
       outcome = AnswerOutcome.correct;
       delta = 1;
       _correct++;
+      sounds.correct();
     } else {
       outcome = AnswerOutcome.wrong;
       delta = negMarking ? -penalty : 0;
       _wrong++;
+      sounds.wrong();
     }
 
     _score += delta;

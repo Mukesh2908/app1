@@ -19,6 +19,7 @@ class AppState extends ChangeNotifier {
   final Map<String, WeakAreaStat> _weakAreaStats = {};
   int _blitzHighScore = 0;
   bool _negMarking = false;
+  bool _soundEnabled = true;
 
   /// Null until [load] runs, which makes persistence a no-op in unit tests.
   AppStorage? _storage;
@@ -36,6 +37,7 @@ class AppState extends ChangeNotifier {
       ..addAll(storage.readWeakAreas());
     _blitzHighScore = storage.readBlitzHighScore();
     _negMarking = storage.readNegMarking();
+    _soundEnabled = storage.readSoundEnabled();
 
     notifyListeners();
   }
@@ -55,6 +57,16 @@ class AppState extends ChangeNotifier {
     if (_negMarking == value) return;
     _negMarking = value;
     _storage?.writeNegMarking(value);
+    notifyListeners();
+  }
+
+  /// When false the drill and Game Lab feedback cues stay silent.
+  bool get soundEnabled => _soundEnabled;
+
+  set soundEnabled(bool value) {
+    if (_soundEnabled == value) return;
+    _soundEnabled = value;
+    _storage?.writeSoundEnabled(value);
     notifyListeners();
   }
 

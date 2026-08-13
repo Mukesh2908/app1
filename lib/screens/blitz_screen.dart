@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../engine/drill_engine.dart';
 import '../models/passbook_entry.dart';
 import '../models/question.dart';
+import '../services/sound_service.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/question_card.dart';
@@ -41,6 +42,7 @@ class _BlitzScreenState extends State<BlitzScreen> {
       // A blitz rewards speed, so wrong answers never cost marks here.
       negMarking: false,
       onAttempt: _appState.recordAttempt,
+      sounds: context.read<SoundService>(),
     );
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;

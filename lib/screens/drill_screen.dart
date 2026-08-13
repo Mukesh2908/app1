@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../engine/drill_engine.dart';
 import '../models/question.dart';
+import '../services/sound_service.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/question_card.dart';
@@ -42,6 +43,7 @@ class _DrillScreenState extends State<DrillScreen> {
       negMarking: _appState.negMarking,
       limit: widget.questionLimit,
       onAttempt: _appState.recordAttempt,
+      sounds: context.read<SoundService>(),
     );
   }
 

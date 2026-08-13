@@ -75,20 +75,32 @@ void main() {
     expect(find.text('0 of 1 correct'), findsOneWidget);
   });
 
-  testWidgets('settings toggle writes through to the state', (tester) async {
+  testWidgets('settings toggles write through to the state', (tester) async {
     final state = AppState();
     await tester.pumpWidget(_wrap(state, const SettingsScreen()));
 
-    expect(state.negMarking, isFalse);
+    final negMarking =
+        find.widgetWithText(SwitchListTile, 'Negative marking');
+    final sound = find.widgetWithText(SwitchListTile, 'Answer sounds');
 
-    await tester.tap(find.byType(Switch));
+    expect(state.negMarking, isFalse);
+    expect(state.soundEnabled, isTrue);
+
+    await tester.tap(negMarking);
+    await tester.tap(sound);
     await tester.pump();
 
     expect(state.negMarking, isTrue);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    expect(state.soundEnabled, isFalse);
+    expect(tester.widget<SwitchListTile>(negMarking).value, isTrue);
+    expect(tester.widget<SwitchListTile>(sound).value, isFalse);
   });
 
   testWidgets('settings records track the state', (tester) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
     final state = AppState();
     await tester.pumpWidget(_wrap(state, const SettingsScreen()));
 
